@@ -1,0 +1,93 @@
+--- pgadmin3-1.22.2/pgadmin/dd/ddmodel/ddGenerationWizard.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/dd/ddmodel/ddGenerationWizard.cpp
+@@ -100,10 +100,10 @@
+ 	wxString strChoicesAlter[4] = {_("Alter table"), _("Drop, then create"), _("Create table [conflict]"), wxT("No action")};
+ 	wxArrayString tables;
+ 	wxArrayInt options;
+-	if(page4->getGrid()->GetRows() > 0)
++	if(page4->getGrid()->GetNumberRows() > 0)
+ 	{
+ 		int i;
+-		for(i = page4->getGrid()->GetRows() - 1; i >= 0; i--)
++		for(i = page4->getGrid()->GetNumberRows() - 1; i >= 0; i--)
+ 		{
+ 			tables.Add(page4->getGrid()->GetCellValue(i, 0));
+ 			wxString value = page4->getGrid()->GetCellValue(i, 1);
+--- pgadmin3-1.22.2/pgadmin/gqb/gqbViewPanels.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/gqb/gqbViewPanels.cpp
+@@ -1017,7 +1017,7 @@
+ 
+ void gqbOrderPanel::OnButtonRemove(wxCommandEvent &)
+ {
+-	if(usedColumns->GetRows() > 0)
++	if(usedColumns->GetNumberRows() > 0)
+ 	{
+ 		if(selRightTop != -1)
+ 		{
+@@ -1032,9 +1032,9 @@
+ 
+ void gqbOrderPanel::OnButtonRemoveAll(wxCommandEvent &)
+ {
+-	if(usedColumns->GetRows() > 0)
++	if(usedColumns->GetNumberRows() > 0)
+ 	{
+-		for(int i = usedColumns->GetRows() - 1; i >= 0; i--)
++		for(int i = usedColumns->GetNumberRows() - 1; i >= 0; i--)
+ 		{
+ 			gqbColumn *col = (gqbColumn *) tableRight->getObjectAt(i, 0);
+ 			gqbQueryObject *colParent = (gqbQueryObject *) tableRight->getObjectAt(i, 1);
+@@ -1047,14 +1047,14 @@
+ 
+ void gqbOrderPanel::OnButtonAdd(wxCommandEvent &)
+ {
+-	if(availableColumns->GetRows() > 0)
++	if(availableColumns->GetNumberRows() > 0)
+ 	{
+ 		if(selLeft != -1)
+ 		{
+ 			gqbColumn *col = (gqbColumn *) tableLeft->getObjectAt(selLeft, 0);
+ 			gqbQueryObject *colParent = (gqbQueryObject *) tableLeft->getObjectAt(selLeft, 1);
+ 			tableRight->AppendItem(col, colParent, 'A');
+-			usedColumns->SetCellRenderer((usedColumns->GetRows() - 1), 1, new wxGridCellButtonRenderer);
++			usedColumns->SetCellRenderer((usedColumns->GetNumberRows() - 1), 1, new wxGridCellButtonRenderer);
+ 			tableLeft->removeRowAt(selLeft);
+ 		}
+ 	}
+@@ -1063,14 +1063,14 @@
+ 
+ void gqbOrderPanel::OnButtonAddAll(wxCommandEvent &)
+ {
+-	if(availableColumns->GetRows() > 0)
++	if(availableColumns->GetNumberRows() > 0)
+ 	{
+-		for(int i = availableColumns->GetRows() - 1; i >= 0; i--)
++		for(int i = availableColumns->GetNumberRows() - 1; i >= 0; i--)
+ 		{
+ 			gqbColumn *col = (gqbColumn *) tableLeft->getObjectAt(i, 0);
+ 			gqbQueryObject *colParent = (gqbQueryObject *) tableLeft->getObjectAt(i, 1);
+ 			tableRight->AppendItem(col, colParent, 'A');
+-			usedColumns->SetCellRenderer((usedColumns->GetRows() - 1), 1, new wxGridCellButtonRenderer);
++			usedColumns->SetCellRenderer((usedColumns->GetNumberRows() - 1), 1, new wxGridCellButtonRenderer);
+ 			tableLeft->removeRowAt(i);
+ 		}
+ 	}
+@@ -1085,7 +1085,7 @@
+ 		{
+ 			wxObject *object = ev.GetEventObject();
+ 			wxGrid *grid = wxDynamicCast( object, wxGrid );
+-			if(grid->GetCols() == 1)              // Left Grid
++			if(grid->GetNumberCols() == 1)              // Left Grid
+ 			{
+ 				selLeft = ev.GetRow();
+ 			}
+--- pgadmin3-1.22.2/pgadmin/frm/frmEditGrid.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/frm/frmEditGrid.cpp
+@@ -1276,7 +1276,7 @@
+ 
+ void frmEditGrid::OnGridSelectCells(wxGridRangeSelectEvent &event)
+ {
+-	if (sqlGrid->GetEditable())
++	if (sqlGrid->IsEditable())
+ 	{
+ 		wxArrayInt rows = sqlGrid->GetSelectedRows();
+ 
