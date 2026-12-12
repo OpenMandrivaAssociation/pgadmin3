@@ -1,0 +1,33 @@
+--- a/pgadmin/ogl/lines.cpp	2026-12-13 00:46:58.174880771 +0100
++++ b/pgadmin/ogl/lines.cpp	2026-12-13 00:46:58.270736898 +0100
+@@ -163,7 +163,7 @@
+ 
+ 	wxRealPoint *second_last_point = (wxRealPoint *)second_last->GetData();
+ 	delete second_last_point;
+-	delete second_last;
++	m_lineControlPoints->DeleteNode(second_last);
+ 
+ 	return TRUE;
+ }
+--- a/pgadmin/ogl/canvas.cpp	2026-12-13 00:46:58.190259759 +0100
++++ b/pgadmin/ogl/canvas.cpp	2026-12-13 00:46:58.270892890 +0100
+@@ -486,7 +486,7 @@
+ 				{
+ 					nearest_object = object;
+ 					nearest_attachment = temp_attachment;
+-					current = NULL;
++					current = {};
+ 				}
+ 			}
+ 		}
+--- a/pgadmin/ogl/basic2.cpp	2026-12-13 00:46:58.205008089 +0100
++++ b/pgadmin/ogl/basic2.cpp	2026-12-13 00:46:58.271018852 +0100
+@@ -338,7 +338,7 @@
+ 		wxList::compatibility_iterator next_node = original_node->GetNext();
+ 		wxRealPoint *original_point = (wxRealPoint *)original_node->GetData();
+ 		delete original_point;
+-		delete original_node;
++		m_originalPoints->DeleteNode(original_node);
+ 
+ 		original_node = next_node;
+ 	}
