@@ -3,7 +3,7 @@
 Summary:        %{Summary}
 Name:           pgadmin3
 Version:        1.22.2
-Release:        2
+Release:        3
 License:        Artistic
 Group:          Databases
 Source0:        https://ftp.postgresql.org/pub/pgadmin/pgadmin3/v%{version}/src/%{name}-%{version}.tar.gz
@@ -18,19 +18,21 @@ BuildRequires:	slibtool
 BuildRequires:	make
 BuildRequires:  postgresql-devel
 BuildRequires:  desktop-file-utils
-BuildRequires:  lib64wxu3.2-devel
+BuildRequires:  lib64wxu3.4-devel
 # wx-config is a symlink to the Qt config script, which lives in this package.
-BuildRequires:  lib64wxqtu3.2-devel
+BuildRequires:  lib64wxqtu3.4-devel
 BuildRequires:  pkgconfig(libxslt)
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(libssh2)
 BuildRequires:  imagemagick
 # wx-config asks pkg-config for these, then overwrites the include flags.
-BuildRequires:  pkgconfig(Qt5Core)
-BuildRequires:  pkgconfig(Qt5Gui)
-BuildRequires:  pkgconfig(Qt5Widgets)
-BuildRequires:  pkgconfig(Qt5OpenGL)
-BuildRequires:  pkgconfig(Qt5Test)
+BuildRequires:  pkgconfig(Qt6Core)
+BuildRequires:  pkgconfig(Qt6Gui)
+BuildRequires:  pkgconfig(Qt6Widgets)
+BuildRequires:  pkgconfig(Qt6OpenGL)
+BuildRequires:  pkgconfig(Qt6OpenGLWidgets)
+BuildRequires:  pkgconfig(Qt6Test)
+BuildRequires:  pkgconfig(Qt6PrintSupport)
 BuildRequires:  python
 
 %description
@@ -143,8 +145,8 @@ PY
 autoreconf -fi
 # The Qt wx-config records these include paths, then replaces them.
 # lex.pgs.cc is flex output and still uses register, which C++17 rejects.
-export CXXFLAGS="$CXXFLAGS -Wno-narrowing -Wno-register $(pkg-config --cflags Qt5Core Qt5Gui Qt5Widgets Qt5OpenGL Qt5Test)"
-%configure  --with-wx-version=3.2
+export CXXFLAGS="$CXXFLAGS -Wno-narrowing -Wno-register $(pkg-config --cflags Qt6Core Qt6Gui Qt6Widgets Qt6OpenGL Qt6OpenGLWidgets Qt6Test Qt6PrintSupport)"
+%configure  --with-wx-version=3.4
 
 %make_build
 
