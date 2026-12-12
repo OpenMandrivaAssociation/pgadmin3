@@ -1,0 +1,2560 @@
+diff -ruN pgadmin3-1.22.2/pgadmin/ctl/ctlMenuToolbar.cpp pgadmin3-1.22.2-wx34/pgadmin/ctl/ctlMenuToolbar.cpp
+--- pgadmin3-1.22.2/pgadmin/ctl/ctlMenuToolbar.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ctl/ctlMenuToolbar.cpp
+@@ -158,7 +158,7 @@
+ 
+ void ctlMenuToolbar::DoProcessLeftClick(wxMouseEvent &event)
+ {
+-	ctlMenuToolList::Node *node = NULL;
++	ctlMenuToolList::compatibility_iterator node;
+ 	ctlMenuTool *menu_tool = NULL;
+ 	wxToolBarToolBase *clickTool = FindToolForPosition(event.m_x, event.m_y);
+ 
+@@ -177,7 +177,7 @@
+ 			break;
+ 	}
+ 
+-	if(node == NULL)
++	if (!node)
+ 	{
+ 		event.Skip();
+ 		return;
+diff -ruN pgadmin3-1.22.2/pgadmin/ctl/ctlSQLGrid.cpp pgadmin3-1.22.2-wx34/pgadmin/ctl/ctlSQLGrid.cpp
+--- pgadmin3-1.22.2/pgadmin/ctl/ctlSQLGrid.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ctl/ctlSQLGrid.cpp
+@@ -327,7 +327,7 @@
+ 				SaveEditControlValue();
+ 			}
+ 
+-			SetRowHeight(row, extentWant);
++			SetRowSize(row, extentWant);
+ 			EndBatch();
+ 		}
+ 	}
+@@ -367,7 +367,7 @@
+ 			extentWant += EXTRAEXTENT_WIDTH;
+ 			extentWant = wxMax(extentWant, GetColMinimalAcceptableWidth());
+ 			extentWant = wxMin(extentWant, maxWidth * 3 / 4);
+-			int currentWidth = GetColumnWidth(col);
++			int currentWidth = GetColSize(col);
+ 
+ 			if (currentWidth >= maxWidth * 3 / 4 || currentWidth == extentWant)
+ 				extentWant = GetColMinimalAcceptableWidth();
+@@ -386,7 +386,7 @@
+ 					HideCellEditControl();
+ 					SaveEditControlValue();
+ 				}
+-				SetColumnWidth(col, extentWant);
++				SetColSize(col, extentWant);
+ 				EndBatch();
+ 				colSizes[GetColKeyValue(col)] = extentWant;
+ 			}
+diff -ruN pgadmin3-1.22.2/pgadmin/ctl/explainCanvas.cpp pgadmin3-1.22.2-wx34/pgadmin/ctl/explainCanvas.cpp
+--- pgadmin3-1.22.2/pgadmin/ctl/explainCanvas.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ctl/explainCanvas.cpp
+@@ -128,7 +128,7 @@
+ 	int xoffs = (int)(rootShape->GetWidth() * 3);
+ 	int yoffs = (int)(rootShape->GetHeight() * 5 / 4);
+ 
+-	wxNode *current = GetDiagram()->GetShapeList()->GetFirst();
++	wxList::compatibility_iterator current = GetDiagram()->GetShapeList()->GetFirst();
+ 	while (current)
+ 	{
+ 		ExplainShape *s = (ExplainShape *)current->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ctl/explainShape.cpp pgadmin3-1.22.2-wx34/pgadmin/ctl/explainShape.cpp
+--- pgadmin3-1.22.2/pgadmin/ctl/explainShape.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ctl/explainShape.cpp
+@@ -501,8 +501,8 @@
+ 	if (width < 1)
+ 		width = 1;
+ 
+-	wxNode *first = GetLineControlPoints()->GetFirst();
+-	wxNode *last  = GetLineControlPoints()->GetLast();
++	wxList::compatibility_iterator first = GetLineControlPoints()->GetFirst();
++	wxList::compatibility_iterator last  = GetLineControlPoints()->GetLast();
+ 	*(wxRealPoint *)first->GetData() = from->GetStartPoint();
+ 	*(wxRealPoint *)last->GetData() = to->GetEndPoint(from->GetKidno());
+ 
+diff -ruN pgadmin3-1.22.2/pgadmin/debugger/ctlStackWindow.cpp pgadmin3-1.22.2-wx34/pgadmin/debugger/ctlStackWindow.cpp
+--- pgadmin3-1.22.2/pgadmin/debugger/ctlStackWindow.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/debugger/ctlStackWindow.cpp
+@@ -53,7 +53,7 @@
+ {
+ 	Set(0, NULL);
+ 
+-	for (dbgStackFrameList::Node *node = stacks.GetFirst(); node;
++	for (dbgStackFrameList::compatibility_iterator node = stacks.GetFirst(); node;
+ 	        node = node->GetNext())
+ 	{
+ 		dbgStackFrame *frame = node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/debugger/dbgEvents.cpp pgadmin3-1.22.2-wx34/pgadmin/debugger/dbgEvents.cpp
+--- pgadmin3-1.22.2/pgadmin/debugger/dbgEvents.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/debugger/dbgEvents.cpp
+@@ -282,7 +282,7 @@
+ 		// (targetInof) result arrives, we add a break-point at the resulting OID.
+ 		dbgBreakPointList breakpoints = m_model->GetBreakPoints();
+ 
+-		for (dbgBreakPointList::Node *node = breakpoints.GetFirst(); node;
++		for (dbgBreakPointList::compatibility_iterator node = breakpoints.GetFirst(); node;
+ 		        node = node->GetNext())
+ 		{
+ 			dbgBreakPoint *breakpoint = node->GetData();
+@@ -864,7 +864,7 @@
+ 			long resultId;
+ 
+ 			dbgBreakPointList breakpoints = m_model->GetBreakPoints();
+-			for (dbgBreakPointList::Node *node = breakpoints.GetFirst(); node;
++			for (dbgBreakPointList::compatibility_iterator node = breakpoints.GetFirst(); node;
+ 			        node = node->GetNext(), ++idx)
+ 			{
+ 				dbgBreakPoint *breakpoint = node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/debugger/dlgDirectDbg.cpp pgadmin3-1.22.2-wx34/pgadmin/debugger/dlgDirectDbg.cpp
+--- pgadmin3-1.22.2/pgadmin/debugger/dlgDirectDbg.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/debugger/dlgDirectDbg.cpp
+@@ -95,11 +95,11 @@
+ 		grdParams->GetClientSize(&width, &height);
+ 		for (int i = 0; i < grdParams->GetNumberCols(); i++)
+ 		{
+-			totalWidth += grdParams->GetColumnWidth(i);
++			totalWidth += grdParams->GetColSize(i);
+ 		}
+ 		// Total client width - total six column widths - the first (an empty) column
+ 		// width
+-		grdParams->SetColumnWidth(COL_DEF_VAL, width - totalWidth - 100);
++		grdParams->SetColSize(COL_DEF_VAL, width - totalWidth - 100);
+ 	}
+ }
+ 
+diff -ruN pgadmin3-1.22.2/pgadmin/frm/events.cpp pgadmin3-1.22.2-wx34/pgadmin/frm/events.cpp
+--- pgadmin3-1.22.2/pgadmin/frm/events.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/frm/events.cpp
+@@ -164,8 +164,8 @@
+ void frmMain::OnClose(wxCloseEvent &event)
+ {
+ 	wxWindow *fr;
+-	windowList::Node *node;
+-	while ((node = frames.GetFirst()) != NULL)
++	windowList::compatibility_iterator node;
++	while ((node = frames.GetFirst()))
+ 	{
+ 		fr = node->GetData();
+ 
+@@ -181,7 +181,7 @@
+ 				return;
+ 			}
+ 		}
+-		delete node;
++		frames.DeleteNode(node);
+ 		fr->Destroy();
+ 	}
+ 	Destroy();
+@@ -191,7 +191,7 @@
+ void frmMain::UpdateAllRecentFiles()
+ {
+ 	wxWindow *fr;
+-	windowList::Node *node;
++	windowList::compatibility_iterator node;
+ 	node = frames.GetFirst();
+ 	while (node)
+ 	{
+@@ -205,7 +205,7 @@
+ void frmMain::UpdateAllFavouritesList()
+ {
+ 	wxWindow *fr;
+-	windowList::Node *node;
++	windowList::compatibility_iterator node;
+ 	node = frames.GetFirst();
+ 	while (node)
+ 	{
+@@ -218,7 +218,7 @@
+ void frmMain::UpdateAllMacrosList()
+ {
+ 	wxWindow *fr;
+-	windowList::Node *node;
++	windowList::compatibility_iterator node;
+ 	node = frames.GetFirst();
+ 	while (node)
+ 	{
+diff -ruN pgadmin3-1.22.2/pgadmin/include/ogl/lines.h pgadmin3-1.22.2-wx34/pgadmin/include/ogl/lines.h
+--- pgadmin3-1.22.2/pgadmin/include/ogl/lines.h
++++ pgadmin3-1.22.2-wx34/pgadmin/include/ogl/lines.h
+@@ -218,7 +218,7 @@
+ 
+ 	// Make a given number of control points
+ 	virtual void MakeLineControlPoints(int n);
+-	virtual wxNode *InsertLineControlPoint();
++	virtual wxList::compatibility_iterator InsertLineControlPoint();
+ 	virtual bool DeleteLineControlPoint();
+ 	virtual void Initialise();
+ 	inline wxList *GetLineControlPoints()
+diff -ruN pgadmin3-1.22.2/pgadmin/include/ogl/misc.h pgadmin3-1.22.2-wx34/pgadmin/include/ogl/misc.h
+--- pgadmin3-1.22.2/pgadmin/include/ogl/misc.h
++++ pgadmin3-1.22.2-wx34/pgadmin/include/ogl/misc.h
+@@ -13,9 +13,20 @@
+ #ifndef _OGL_MISC_H_
+ #define _OGL_MISC_H_
+ 
++#include <map>
++
+ // List to use when copying objects; may need to associate elements of new objects
+ // with elements of old objects, e.g. when copying constraint.s
+-extern wxList oglObjectCopyMapping;
++extern std::map<void *, wxObject *> oglObjectCopyMapping;
++
++// wx 3.4 lists are not keyed. Copying still needs old-object to new-object.
++inline wxObject *oglCopiedObject(void *oldObject)
++{
++	std::map<void *, wxObject *>::iterator it = oglObjectCopyMapping.find(oldObject);
++	if (it == oglObjectCopyMapping.end())
++		return NULL;
++	return it->second;
++}
+ 
+ /*
+  * TEXT FORMATTING FUNCTIONS
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/basic.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/basic.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/basic.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/basic.cpp
+@@ -301,7 +301,7 @@
+ 	m_highlighted = hi;
+ 	if (recurse)
+ 	{
+-		wxNode *node = m_children.GetFirst();
++		wxList::compatibility_iterator node = m_children.GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *child = (wxShape *)node->GetData();
+@@ -321,7 +321,7 @@
+ 	m_sensitivity = sens;
+ 	if (recursive)
+ 	{
+-		wxNode *node = m_children.GetFirst();
++		wxList::compatibility_iterator node = m_children.GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *obj = (wxShape *)node->GetData();
+@@ -341,7 +341,7 @@
+ 
+ 	if (recursive)
+ 	{
+-		wxNode *node = m_children.GetFirst();
++		wxList::compatibility_iterator node = m_children.GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *obj = (wxShape *)node->GetData();
+@@ -354,7 +354,7 @@
+ void wxShape::SetDrawHandles(bool drawH)
+ {
+ 	m_drawHandles = drawH;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *obj = (wxShape *)node->GetData();
+@@ -396,7 +396,7 @@
+ void wxShape::SetCanvas(wxShapeCanvas *theCanvas)
+ {
+ 	m_canvas = theCanvas;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -408,7 +408,7 @@
+ void wxShape::AddToCanvas(wxShapeCanvas *theCanvas, wxShape *addAfter)
+ {
+ 	theCanvas->AddShape(this, addAfter);
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	wxShape *lastImage = this;
+ 	while (node)
+ 	{
+@@ -424,7 +424,7 @@
+ void wxShape::InsertInCanvas(wxShapeCanvas *theCanvas)
+ {
+ 	theCanvas->InsertShape(this);
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	wxShape *lastImage = this;
+ 	while (node)
+ 	{
+@@ -441,7 +441,7 @@
+ 	if (Selected())
+ 		Select(FALSE);
+ 	theCanvas->RemoveShape(this);
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -453,7 +453,7 @@
+ 
+ void wxShape::ClearAttachments()
+ {
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -471,7 +471,7 @@
+ 		m_text.Clear();
+ 		m_text.DeleteContents(FALSE);
+ 	}
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -480,13 +480,13 @@
+ 
+ void wxShape::ClearRegions()
+ {
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+-		wxNode *next = node->GetNext();
++		wxList::compatibility_iterator next = node->GetNext();
+ 		delete region;
+-		delete node;
++		m_regions.DeleteNode(node);
+ 		node = next;
+ 	}
+ }
+@@ -498,7 +498,7 @@
+ 
+ void wxShape::SetDefaultRegionSize()
+ {
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	if (!node) return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+ 	double w, h;
+@@ -570,7 +570,7 @@
+ 
+ 	if (m_regions.GetCount() < 1)
+ 		return;
+-	wxNode *node = m_regions.Item(i);
++	wxList::compatibility_iterator node = m_regions.Item(i);
+ 	if (!node)
+ 		return;
+ 
+@@ -650,7 +650,7 @@
+ 	int noRegions = m_regions.GetCount();
+ 	for (int i = 0; i < noRegions; i++)
+ 	{
+-		wxNode *node = m_regions.Item(i);
++		wxList::compatibility_iterator node = m_regions.Item(i);
+ 		if (node)
+ 		{
+ 			wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -694,7 +694,7 @@
+ void wxShape::SetFont(wxFont *the_font, int regionId)
+ {
+ 	m_font = the_font;
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -703,7 +703,7 @@
+ 
+ wxFont *wxShape::GetFont(int n) const
+ {
+-	wxNode *node = m_regions.Item(n);
++	wxList::compatibility_iterator node = m_regions.Item(n);
+ 	if (!node)
+ 		return NULL;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -712,7 +712,7 @@
+ 
+ void wxShape::SetFormatMode(int mode, int regionId)
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -721,7 +721,7 @@
+ 
+ int wxShape::GetFormatMode(int regionId) const
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return 0;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -733,7 +733,7 @@
+ 	m_textColour = wxTheColourDatabase->Find(the_colour);
+ 	m_textColourName = the_colour;
+ 
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -742,7 +742,7 @@
+ 
+ void wxShape::SetTextColour(const wxColour &the_colour, int regionId)
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -751,7 +751,7 @@
+ 
+ wxString wxShape::GetTextColour(int regionId) const
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return wxEmptyString;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -760,7 +760,7 @@
+ 
+ wxColour wxShape::GetActualTextColour(int regionId) const
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return wxColour();
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -769,7 +769,7 @@
+ 
+ void wxShape::SetRegionName(const wxString &name, int regionId)
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -778,7 +778,7 @@
+ 
+ wxString wxShape::GetRegionName(int regionId)
+ {
+-	wxNode *node = m_regions.Item(regionId);
++	wxList::compatibility_iterator node = m_regions.Item(regionId);
+ 	if (!node)
+ 		return wxEmptyString;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -787,7 +787,7 @@
+ 
+ int wxShape::GetRegionId(const wxString &name)
+ {
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	int i = 0;
+ 	while (node)
+ 	{
+@@ -813,7 +813,7 @@
+ 			buff << i;
+ 		SetRegionName(buff, i);
+ 	}
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	int j = 0;
+ 	while (node)
+ 	{
+@@ -839,7 +839,7 @@
+ 		return this;
+ 	}
+ 
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -862,7 +862,7 @@
+ 		list.Add(name);
+ 	}
+ 
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -875,7 +875,7 @@
+ {
+ //  if (m_id == 0)
+ 	m_id = wxNewId();
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -893,7 +893,7 @@
+ 	// Want to set the ends of all attached links
+ 	// to point to/from this object
+ 
+-	wxNode *current = m_lines.GetFirst();
++	wxList::compatibility_iterator current = m_lines.GetFirst();
+ 	while (current)
+ 	{
+ 		wxLineShape *line = (wxLineShape *)current->GetData();
+@@ -950,7 +950,7 @@
+ 	if (!m_visible)
+ 		return;
+ 
+-	wxNode *current = m_lines.GetFirst();
++	wxList::compatibility_iterator current = m_lines.GetFirst();
+ 	while (current)
+ 	{
+ 		wxLineShape *line = (wxLineShape *)current->GetData();
+@@ -962,7 +962,7 @@
+ 	}
+ 	if (recurse)
+ 	{
+-		wxNode *node = m_children.GetFirst();
++		wxList::compatibility_iterator node = m_children.GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *child = (wxShape *)node->GetData();
+@@ -1023,7 +1023,7 @@
+ 	wxList newOrdering;
+ 
+ 	// First, add all links to the new list.
+-	wxNode *node = m_lines.GetFirst();
++	wxList::compatibility_iterator node = m_lines.GetFirst();
+ 	while (node)
+ 	{
+ 		newOrdering.Append(node->GetData());
+@@ -1104,7 +1104,7 @@
+ 	// This is a temporary store of all the lines.
+ 	wxList linesStore;
+ 
+-	wxNode *node = m_lines.GetFirst();
++	wxList::compatibility_iterator node = m_lines.GetFirst();
+ 	while (node)
+ 	{
+ 		wxLineShape *line = (wxLineShape *)node->GetData();
+@@ -1146,16 +1146,16 @@
+ 	// point. We'll tick them off as we've processed them.
+ 	wxList linesAtThisAttachment;
+ 
+-	wxNode *node = m_lines.GetFirst();
++	wxList::compatibility_iterator node = m_lines.GetFirst();
+ 	while (node)
+ 	{
+ 		wxLineShape *line = (wxLineShape *)node->GetData();
+-		wxNode *next = node->GetNext();
++		wxList::compatibility_iterator next = node->GetNext();
+ 		if ((line->GetTo() == this && line->GetAttachmentTo() == attachment) ||
+ 		        (line->GetFrom() == this && line->GetAttachmentFrom() == attachment))
+ 		{
+ 			linesAtThisAttachment.Append(line);
+-			delete node;
++			m_lines.DeleteNode(node);
+ 			node = next;
+ 		}
+ 		else node = node->GetNext();
+@@ -1464,7 +1464,7 @@
+ void wxShape::Show(bool show)
+ {
+ 	m_visible = show;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *image = (wxShape *)node->GetData();
+@@ -1480,7 +1480,7 @@
+ 
+ void wxShape::AddText(const wxString &string)
+ {
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	if (!node)
+ 		return;
+ 	wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -1511,7 +1511,7 @@
+ 		scaleY = 1.0;
+ 	else scaleY = h / height;
+ 
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -1538,7 +1538,7 @@
+ 		m_lines.DeleteObject(line);
+ 		if (positionFrom < (int) m_lines.GetCount())
+ 		{
+-			wxNode *node = m_lines.Item(positionFrom);
++			wxList::compatibility_iterator node = m_lines.Item(positionFrom);
+ 			m_lines.Insert(node, line);
+ 		}
+ 		else
+@@ -1556,7 +1556,7 @@
+ 		other->m_lines.DeleteObject(line);
+ 		if (positionTo < (int) other->m_lines.GetCount())
+ 		{
+-			wxNode *node = other->m_lines.Item(positionTo);
++			wxList::compatibility_iterator node = other->m_lines.Item(positionTo);
+ 			other->m_lines.Insert(node, line);
+ 		}
+ 		else
+@@ -1573,7 +1573,7 @@
+ 	{
+ 		if (positionFrom < m_lines.GetCount())
+ 		{
+-			wxNode *node = m_lines.Item(positionFrom);
++			wxList::compatibility_iterator node = m_lines.Item(positionFrom);
+ 			m_lines.Insert(node, line);
+ 		}
+ 		else
+@@ -1586,7 +1586,7 @@
+ 	{
+ 		if (positionTo < other->m_lines.GetCount())
+ 		{
+-			wxNode *node = other->m_lines.Item(positionTo);
++			wxList::compatibility_iterator node = other->m_lines.Item(positionTo);
+ 			other->m_lines.Insert(node, line);
+ 		}
+ 		else
+@@ -1658,7 +1658,7 @@
+ 	if (n_lines > 0)
+ 	{
+ 		wxExpr *list = new wxExpr(wxExprList);
+-		wxNode *node = m_lines.GetFirst();
++		wxList::compatibility_iterator node = m_lines.GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *line = (wxShape *)node->GetData();
+@@ -1706,7 +1706,7 @@
+ 	if (m_attachmentPoints.GetCount() > 0)
+ 	{
+ 		wxExpr *attachmentList = new wxExpr(wxExprList);
+-		wxNode *node = m_attachmentPoints.GetFirst();
++		wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 		while (node)
+ 		{
+ 			wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -1731,7 +1731,7 @@
+ 	int regionNo = 1;
+ 	wxChar regionNameBuf[20];
+ 	wxChar textNameBuf[20];
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -1771,7 +1771,7 @@
+ 		// text1 = ((x y string) (x y string) ...)
+ 		wxExpr *textExpr = new wxExpr(wxExprList);
+ 
+-		wxNode *textNode = region->m_formattedText.GetFirst();
++		wxList::compatibility_iterator textNode = region->m_formattedText.GetFirst();
+ 		while (textNode)
+ 		{
+ 			wxShapeTextLine *line = (wxShapeTextLine *)textNode->GetData();
+@@ -2164,13 +2164,13 @@
+ 		if (m_text.GetCount() > 0)
+ 		{
+ 			newRegion->ClearText();
+-			wxNode *node = m_text.GetFirst();
++			wxList::compatibility_iterator node = m_text.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShapeTextLine *textLine = (wxShapeTextLine *)node->GetData();
+-				wxNode *next = node->GetNext();
++				wxList::compatibility_iterator next = node->GetNext();
+ 				newRegion->GetFormattedText().Append((wxObject *)textLine);
+-				delete node;
++				m_text.DeleteNode(node);
+ 				node = next;
+ 			}
+ 		}
+@@ -2215,7 +2215,7 @@
+ 
+ 	// Copy text regions
+ 	copy.ClearRegions();
+-	wxNode *node = m_regions.GetFirst();
++	wxList::compatibility_iterator node = m_regions.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -2253,7 +2253,7 @@
+ wxShape *wxShape::CreateNewCopy(bool resetMapping, bool recompute)
+ {
+ 	if (resetMapping)
+-		oglObjectCopyMapping.Clear();
++		oglObjectCopyMapping.clear();
+ 
+ 	wxShape *newObject = (wxShape *) GetClassInfo()->CreateObject();
+ 
+@@ -2353,7 +2353,7 @@
+ 
+ void wxShape::MakeMandatoryControlPoints()
+ {
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -2364,7 +2364,7 @@
+ 
+ void wxShape::ResetMandatoryControlPoints()
+ {
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -2394,7 +2394,7 @@
+ 	double left = (double)(- (widthMin / 2.0));
+ 	double right = (double)(widthMin / 2.0 + (maxX - minX));
+ 
+-	wxNode *node = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	wxControlPoint *control = (wxControlPoint *)node->GetData();
+ 	control->m_xoffset = left;
+ 	control->m_yoffset = top;
+@@ -2437,14 +2437,14 @@
+ 
+ void wxShape::DeleteControlPoints(wxDC *dc)
+ {
+-	wxNode *node = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxControlPoint *control = (wxControlPoint *)node->GetData();
+ 		control->Refresh();
+ 		m_canvas->RemoveShape(control);
+ 		delete control;
+-		delete node;
++		m_controlPoints.DeleteNode(node);
+ 		node = m_controlPoints.GetFirst();
+ 	}
+ 	// Children of divisions are contained objects,
+@@ -2469,7 +2469,7 @@
+ 	dc.SetBrush(* wxBLACK_BRUSH);
+ 	dc.SetPen(* wxBLACK_PEN);
+ 
+-	wxNode *node = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxControlPoint *control = (wxControlPoint *)node->GetData();
+@@ -2502,7 +2502,7 @@
+ 		// so stop here
+ 		if (!IsKindOf(CLASSINFO(wxDivisionShape)))
+ 		{
+-			wxNode *node = m_children.GetFirst();
++			wxList::compatibility_iterator node = m_children.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *child = (wxShape *)node->GetData();
+@@ -2516,7 +2516,7 @@
+ 		DeleteControlPoints();
+ 		if (!IsKindOf(CLASSINFO(wxDivisionShape)))
+ 		{
+-			wxNode *node = m_children.GetFirst();
++			wxList::compatibility_iterator node = m_children.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *child = (wxShape *)node->GetData();
+@@ -2551,7 +2551,7 @@
+ 	else
+ 	{
+ 		int maxN = 3;
+-		wxNode *node = m_attachmentPoints.GetFirst();
++		wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 		while (node)
+ 		{
+ 			wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -2570,7 +2570,7 @@
+ 		return ((attachment >= 0) && (attachment < 4)) ;
+ 	}
+ 
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -2602,7 +2602,7 @@
+ 	{
+ 		if (m_attachmentPoints.GetCount() > 0)
+ 		{
+-			wxNode *node = m_attachmentPoints.GetFirst();
++			wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 			while (node)
+ 			{
+ 				wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -2701,7 +2701,7 @@
+ {
+ 	if (image == this)
+ 		return TRUE;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -2716,7 +2716,7 @@
+ // Clears points from a list of wxRealPoints, and clears list
+ void wxShape::ClearPointList(wxList &list)
+ {
+-	wxNode *node = list.GetFirst();
++	wxList::compatibility_iterator node = list.GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *pt = (wxRealPoint *) node->GetData();
+@@ -2972,7 +2972,7 @@
+ int wxShape::GetAttachmentLineCount(int attachment) const
+ {
+ 	int count = 0;
+-	wxNode *node = m_lines.GetFirst();
++	wxList::compatibility_iterator node = m_lines.GetFirst();
+ 	while (node)
+ 	{
+ 		wxLineShape *lineShape = (wxLineShape *) node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/basic2.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/basic2.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/basic2.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/basic2.cpp
+@@ -55,7 +55,7 @@
+ 		// Duplicate the list of points
+ 		m_points = new wxList;
+ 
+-		wxNode *node = the_points->GetFirst();
++		wxList::compatibility_iterator node = the_points->GetFirst();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -79,12 +79,12 @@
+ {
+ 	if (m_points)
+ 	{
+-		wxNode *node = m_points->GetFirst();
++		wxList::compatibility_iterator node = m_points->GetFirst();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+ 			delete point;
+-			delete node;
++			m_points->DeleteNode(node);
+ 			node = m_points->GetFirst();
+ 		}
+ 		delete m_points;
+@@ -92,12 +92,12 @@
+ 	}
+ 	if (m_originalPoints)
+ 	{
+-		wxNode *node = m_originalPoints->GetFirst();
++		wxList::compatibility_iterator node = m_originalPoints->GetFirst();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+ 			delete point;
+-			delete node;
++			m_originalPoints->DeleteNode(node);
+ 			node = m_originalPoints->GetFirst();
+ 		}
+ 		delete m_originalPoints;
+@@ -121,7 +121,7 @@
+ 	double top = 10000;
+ 	double bottom = -10000;
+ 
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -149,7 +149,7 @@
+ 	double top = 10000;
+ 	double bottom = -10000;
+ 
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -240,7 +240,7 @@
+ 	int np = m_points->GetCount();
+ 	double *xpoints = new double[np];
+ 	double *ypoints = new double[np];
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	int i = 0;
+ 	while (node)
+ 	{
+@@ -308,8 +308,8 @@
+ 	double x_proportion = (double)(fabs(new_width / m_originalWidth));
+ 	double y_proportion = (double)(fabs(new_height / m_originalHeight));
+ 
+-	wxNode *node = m_points->GetFirst();
+-	wxNode *original_node = m_originalPoints->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
++	wxList::compatibility_iterator original_node = m_originalPoints->GetFirst();
+ 	while (node && original_node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -332,10 +332,10 @@
+ void wxPolygonShape::UpdateOriginalPoints()
+ {
+ 	if (!m_originalPoints) m_originalPoints = new wxList;
+-	wxNode *original_node = m_originalPoints->GetFirst();
++	wxList::compatibility_iterator original_node = m_originalPoints->GetFirst();
+ 	while (original_node)
+ 	{
+-		wxNode *next_node = original_node->GetNext();
++		wxList::compatibility_iterator next_node = original_node->GetNext();
+ 		wxRealPoint *original_point = (wxRealPoint *)original_node->GetData();
+ 		delete original_point;
+ 		delete original_node;
+@@ -343,7 +343,7 @@
+ 		original_node = next_node;
+ 	}
+ 
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -359,11 +359,11 @@
+ 
+ void wxPolygonShape::AddPolygonPoint(int pos)
+ {
+-	wxNode *node = m_points->Item(pos);
++	wxList::compatibility_iterator node = m_points->Item(pos);
+ 	if (!node) node = m_points->GetFirst();
+ 	wxRealPoint *firstPoint = (wxRealPoint *)node->GetData();
+ 
+-	wxNode *node2 = m_points->Item(pos + 1);
++	wxList::compatibility_iterator node2 = m_points->Item(pos + 1);
+ 	if (!node2) node2 = m_points->GetFirst();
+ 	wxRealPoint *secondPoint = (wxRealPoint *)node2->GetData();
+ 
+@@ -387,12 +387,12 @@
+ 
+ void wxPolygonShape::DeletePolygonPoint(int pos)
+ {
+-	wxNode *node = m_points->Item(pos);
++	wxList::compatibility_iterator node = m_points->Item(pos);
+ 	if (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+ 		delete point;
+-		delete node;
++		m_points->DeleteNode(node);
+ 		UpdateOriginalPoints();
+ 		if (m_selected)
+ 		{
+@@ -417,7 +417,7 @@
+ 	{
+ 		// Look for the point we'd be connecting to. This is
+ 		// a heuristic...
+-		wxNode *node = m_points->GetFirst();
++		wxList::compatibility_iterator node = m_points->GetFirst();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -443,7 +443,7 @@
+ 	double *xpoints = new double[n];
+ 	double *ypoints = new double[n];
+ 
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	int i = 0;
+ 	while (node)
+ 	{
+@@ -521,7 +521,7 @@
+ // Make as many control points as there are vertices.
+ void wxPolygonShape::MakeControlPoints()
+ {
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -535,8 +535,8 @@
+ 
+ void wxPolygonShape::ResetControlPoints()
+ {
+-	wxNode *node = m_points->GetFirst();
+-	wxNode *controlPointNode = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
++	wxList::compatibility_iterator controlPointNode = m_controlPoints.GetFirst();
+ 	while (node && controlPointNode)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -562,7 +562,7 @@
+ 
+ 	// Make a list of lists for the coordinates
+ 	wxExpr *list = new wxExpr(wxExprList);
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -720,7 +720,7 @@
+ 	polyCopy.m_points = new wxList;
+ 	polyCopy.m_originalPoints = new wxList;
+ 
+-	wxNode *node = m_points->GetFirst();
++	wxList::compatibility_iterator node = m_points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -745,7 +745,7 @@
+ int wxPolygonShape::GetNumberOfAttachments() const
+ {
+ 	int maxN = (m_points ? (m_points->GetCount() - 1) : 0);
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -780,7 +780,7 @@
+ 	if ((attachment >= 0) && (attachment < (int) m_points->GetCount()))
+ 		return TRUE;
+ 
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -799,7 +799,7 @@
+ 	// Rotate attachment points
+ 	double sinTheta = (double)sin(actualTheta);
+ 	double cosTheta = (double)cos(actualTheta);
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -1773,7 +1773,7 @@
+ 	m_penColour = region.m_penColour;
+ 
+ 	ClearText();
+-	wxNode *node = region.m_formattedText.GetFirst();
++	wxList::compatibility_iterator node = region.m_formattedText.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeTextLine *line = (wxShapeTextLine *)node->GetData();
+@@ -1791,13 +1791,13 @@
+ 
+ void wxShapeRegion::ClearText()
+ {
+-	wxNode *node = m_formattedText.GetFirst();
++	wxList::compatibility_iterator node = m_formattedText.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeTextLine *line = (wxShapeTextLine *)node->GetData();
+-		wxNode *next = node->GetNext();
++		wxList::compatibility_iterator next = node->GetNext();
+ 		delete line;
+-		delete node;
++		m_formattedText.DeleteNode(node);
+ 		node = next;
+ 	}
+ }
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/canvas.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/canvas.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/canvas.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/canvas.cpp
+@@ -428,7 +428,7 @@
+ 	//     the other objects
+ 	// (b) to find the control points FIRST if they exist
+ 
+-	wxNode *current = GetDiagram()->GetShapeList()->GetLast();
++	wxList::compatibility_iterator current = GetDiagram()->GetShapeList()->GetLast();
+ 	while (current)
+ 	{
+ 		wxShape *object = (wxShape *)current->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/composit.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/composit.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/composit.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/composit.cpp
+@@ -55,7 +55,7 @@
+ 
+ wxCompositeShape::~wxCompositeShape()
+ {
+-	wxNode *node = m_constraints.GetFirst();
++	wxList::compatibility_iterator node = m_constraints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+@@ -66,7 +66,7 @@
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+-		wxNode *next = node->GetNext();
++		wxList::compatibility_iterator next = node->GetNext();
+ 		object->Unlink();
+ 		delete object;
+ 		node = next;
+@@ -94,7 +94,7 @@
+ 
+ void wxCompositeShape::OnDrawContents(wxDC &dc)
+ {
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -109,7 +109,7 @@
+ {
+ 	double diffX = x - oldx;
+ 	double diffY = y - oldy;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -205,17 +205,17 @@
+ 	// the division, so we can invoke a user interface for dealing with regions.
+ 	if (keys & KEY_CTRL)
+ 	{
+-		wxNode *node = m_divisions.GetFirst();
++		wxList::compatibility_iterator node = m_divisions.GetFirst();
+ 		while (node)
+ 		{
+ 			wxDivisionShape *division = (wxDivisionShape *)node->GetData();
+-			wxNode *next = node->GetNext();
++			wxList::compatibility_iterator next = node->GetNext();
+ 			int attach = 0;
+ 			double dist = 0.0;
+ 			if (division->HitTest(x, y, &attach, &dist))
+ 			{
+ 				division->GetEventHandler()->OnRightClick(x, y, keys, attach);
+-				node = NULL;
++				node = wxList::compatibility_iterator();
+ 			}
+ 			if (node)
+ 				node = next;
+@@ -235,7 +235,7 @@
+ 
+ 	if (!recursive) return;
+ 
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 
+ 	wxClientDC dc(GetCanvas());
+ 	GetCanvas()->PrepareDC(dc);
+@@ -285,17 +285,17 @@
+ 
+ void wxCompositeShape::DeleteConstraintsInvolvingChild(wxShape *child)
+ {
+-	wxNode *node = m_constraints.GetFirst();
++	wxList::compatibility_iterator node = m_constraints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+-		wxNode *nextNode = node->GetNext();
++		wxList::compatibility_iterator nextNode = node->GetNext();
+ 
+ 		if ((constraint->m_constrainingObject == child) ||
+ 		        constraint->m_constrainedObjects.Member(child))
+ 		{
+ 			delete constraint;
+-			delete node;
++			m_constraints.DeleteNode(node);
+ 		}
+ 		node = nextNode;
+ 	}
+@@ -303,11 +303,11 @@
+ 
+ void wxCompositeShape::RemoveChildFromConstraints(wxShape *child)
+ {
+-	wxNode *node = m_constraints.GetFirst();
++	wxList::compatibility_iterator node = m_constraints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+-		wxNode *nextNode = node->GetNext();
++		wxList::compatibility_iterator nextNode = node->GetNext();
+ 
+ 		if (constraint->m_constrainedObjects.Member(child))
+ 			constraint->m_constrainedObjects.DeleteObject(child);
+@@ -318,7 +318,7 @@
+ 		if (!constraint->m_constrainingObject)
+ 		{
+ 			delete constraint;
+-			delete node;
++			m_constraints.DeleteNode(node);
+ 		}
+ 
+ 		node = nextNode;
+@@ -334,10 +334,10 @@
+ 	wxCompositeShape &compositeCopy = (wxCompositeShape &) copy;
+ 
+ 	// Associate old and new copies for compositeCopying constraints and division geometry
+-	oglObjectCopyMapping.Append((long)this, &compositeCopy);
++	oglObjectCopyMapping[(void *)this] = &compositeCopy;
+ 
+ 	// Copy the children
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -352,7 +352,7 @@
+ 		if (m_divisions.Member(object))
+ 			compositeCopy.m_divisions.Append(newObject);
+ 
+-		oglObjectCopyMapping.Append((long)object, newObject);
++		oglObjectCopyMapping[(void *)object] = newObject;
+ 
+ 		node = node->GetNext();
+ 	}
+@@ -363,14 +363,14 @@
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+ 
+-		wxShape *newConstraining = (wxShape *)(oglObjectCopyMapping.Find((long)constraint->m_constrainingObject)->GetData());
++		wxShape *newConstraining = (wxShape *)oglCopiedObject(constraint->m_constrainingObject);
+ 
+ 		wxList newConstrainedList;
+-		wxNode *node2 = constraint->m_constrainedObjects.GetFirst();
++		wxList::compatibility_iterator node2 = constraint->m_constrainedObjects.GetFirst();
+ 		while (node2)
+ 		{
+ 			wxShape *constrainedObject = (wxShape *)node2->GetData();
+-			wxShape *newConstrained = (wxShape *)(oglObjectCopyMapping.Find((long)constrainedObject)->GetData());
++			wxShape *newConstrained = (wxShape *)oglCopiedObject(constrainedObject);
+ 			newConstrainedList.Append(newConstrained);
+ 			node2 = node2->GetNext();
+ 		}
+@@ -393,30 +393,22 @@
+ 	while (node)
+ 	{
+ 		wxDivisionShape *division = (wxDivisionShape *)node->GetData();
+-		wxNode *node1 = oglObjectCopyMapping.Find((long)division);
+-		wxNode *leftNode = NULL;
+-		wxNode *topNode = NULL;
+-		wxNode *rightNode = NULL;
+-		wxNode *bottomNode = NULL;
+-		if (division->GetLeftSide())
+-			leftNode = oglObjectCopyMapping.Find((long)division->GetLeftSide());
+-		if (division->GetTopSide())
+-			topNode = oglObjectCopyMapping.Find((long)division->GetTopSide());
+-		if (division->GetRightSide())
+-			rightNode = oglObjectCopyMapping.Find((long)division->GetRightSide());
+-		if (division->GetBottomSide())
+-			bottomNode = oglObjectCopyMapping.Find((long)division->GetBottomSide());
+-		if (node1)
+-		{
+-			wxDivisionShape *newDivision = (wxDivisionShape *)node1->GetData();
+-			if (leftNode)
+-				newDivision->SetLeftSide((wxDivisionShape *)leftNode->GetData());
+-			if (topNode)
+-				newDivision->SetTopSide((wxDivisionShape *)topNode->GetData());
+-			if (rightNode)
+-				newDivision->SetRightSide((wxDivisionShape *)rightNode->GetData());
+-			if (bottomNode)
+-				newDivision->SetBottomSide((wxDivisionShape *)bottomNode->GetData());
++		wxObject *copied = oglCopiedObject(division);
++		wxObject *leftCopied = division->GetLeftSide() ? oglCopiedObject(division->GetLeftSide()) : NULL;
++		wxObject *topCopied = division->GetTopSide() ? oglCopiedObject(division->GetTopSide()) : NULL;
++		wxObject *rightCopied = division->GetRightSide() ? oglCopiedObject(division->GetRightSide()) : NULL;
++		wxObject *bottomCopied = division->GetBottomSide() ? oglCopiedObject(division->GetBottomSide()) : NULL;
++		if (copied)
++		{
++			wxDivisionShape *newDivision = (wxDivisionShape *)copied;
++			if (leftCopied)
++				newDivision->SetLeftSide((wxDivisionShape *)leftCopied);
++			if (topCopied)
++				newDivision->SetTopSide((wxDivisionShape *)topCopied);
++			if (rightCopied)
++				newDivision->SetRightSide((wxDivisionShape *)rightCopied);
++			if (bottomCopied)
++				newDivision->SetBottomSide((wxDivisionShape *)bottomCopied);
+ 		}
+ 		node = node->GetNext();
+ 	}
+@@ -452,7 +444,7 @@
+ 
+ wxOGLConstraint *wxCompositeShape::FindConstraint(long cId, wxCompositeShape **actualComposite)
+ {
+-	wxNode *node = m_constraints.GetFirst();
++	wxList::compatibility_iterator node = m_constraints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+@@ -498,7 +490,7 @@
+ 	double minY = (double)  999999.9;
+ 
+ 	double w, h;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -548,7 +540,7 @@
+ 	CalculateSize();
+ 
+ 	bool changed = FALSE;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -577,7 +569,7 @@
+ 	// Output constraints as constraint1 = (...), constraint2 = (...), etc.
+ 	int constraintNo = 1;
+ 	wxChar m_constraintNameBuf[20];
+-	wxNode *node = m_constraints.GetFirst();
++	wxList::compatibility_iterator node = m_constraints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraint *constraint = (wxOGLConstraint *)node->GetData();
+@@ -594,7 +586,7 @@
+ 		constraintExpr->Append(new wxExpr(constraint->m_constrainingObject->GetId()));
+ 
+ 		wxExpr *objectList = new wxExpr(wxExprList);
+-		wxNode *node1 = constraint->m_constrainedObjects.GetFirst();
++		wxList::compatibility_iterator node1 = constraint->m_constrainedObjects.GetFirst();
+ 		while (node1)
+ 		{
+ 			wxShape *obj = (wxShape *)node1->GetData();
+@@ -741,7 +733,7 @@
+ 
+ wxShape *wxCompositeShape::FindContainerImage()
+ {
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -757,7 +749,7 @@
+ {
+ 	if (m_divisions.Member(division))
+ 		return TRUE;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *child = (wxShape *)node->GetData();
+@@ -843,7 +835,7 @@
+ {
+ 	double diffX = x - oldx;
+ 	double diffY = y - oldy;
+-	wxNode *node = m_children.GetFirst();
++	wxList::compatibility_iterator node = m_children.GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *object = (wxShape *)node->GetData();
+@@ -1049,7 +1041,7 @@
+ 
+ 		// Anything adjoining the bottom of this division now adjoins the
+ 		// bottom of the new division.
+-		wxNode *node = compositeParent->GetDivisions().GetFirst();
++		wxList::compatibility_iterator node = compositeParent->GetDivisions().GetFirst();
+ 		while (node)
+ 		{
+ 			wxDivisionShape *obj = (wxDivisionShape *)node->GetData();
+@@ -1100,7 +1092,7 @@
+ 
+ 		// Anything adjoining the left of this division now adjoins the
+ 		// left of the new division.
+-		wxNode *node = compositeParent->GetDivisions().GetFirst();
++		wxList::compatibility_iterator node = compositeParent->GetDivisions().GetFirst();
+ 		while (node)
+ 		{
+ 			wxDivisionShape *obj = (wxDivisionShape *)node->GetData();
+@@ -1228,7 +1220,7 @@
+ 
+ 	GetBoundingBoxMax(&maxX, &maxY);
+ 	/*
+-	  wxNode *node = m_controlPoints.GetFirst();
++	  wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	  while (node)
+ 	  {
+ 	    wxDivisionControlPoint *control = (wxDivisionControlPoint *)node->GetData();
+@@ -1243,7 +1235,7 @@
+ 	    node = node->GetNext();
+ 	  }
+ 	*/
+-	wxNode *node = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	if ((m_handleSide == DIVISION_SIDE_LEFT) && node)
+ 	{
+ 		wxDivisionControlPoint *control = (wxDivisionControlPoint *)node->GetData();
+@@ -1483,7 +1475,7 @@
+ bool wxDivisionShape::ResizeAdjoining(int side, double newPos, bool test)
+ {
+ 	wxCompositeShape *divisionParent = (wxCompositeShape *)GetParent();
+-	wxNode *node = divisionParent->GetDivisions().GetFirst();
++	wxList::compatibility_iterator node = divisionParent->GetDivisions().GetFirst();
+ 	while (node)
+ 	{
+ 		wxDivisionShape *division = (wxDivisionShape *)node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/constrnt.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/constrnt.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/constrnt.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/constrnt.cpp
+@@ -40,54 +40,39 @@
+ 	if (!wxOGLConstraintTypes)
+ 		return;
+ 
+-	wxOGLConstraintTypes = new wxList(wxKEY_INTEGER);
++	wxOGLConstraintTypes = new wxList;
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_CENTRED_VERTICALLY,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_CENTRED_VERTICALLY, wxT("Centre vertically"), wxT("centred vertically w.r.t.")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_CENTRED_VERTICALLY, wxT("Centre vertically"), wxT("centred vertically w.r.t.")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_CENTRED_HORIZONTALLY,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_CENTRED_HORIZONTALLY, wxT("Centre horizontally"), wxT("centred horizontally w.r.t.")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_CENTRED_HORIZONTALLY, wxT("Centre horizontally"), wxT("centred horizontally w.r.t.")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_CENTRED_BOTH,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_CENTRED_BOTH, wxT("Centre"), wxT("centred w.r.t.")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_CENTRED_BOTH, wxT("Centre"), wxT("centred w.r.t.")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_LEFT_OF,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_LEFT_OF, wxT("Left of"), wxT("left of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_LEFT_OF, wxT("Left of"), wxT("left of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_RIGHT_OF,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_RIGHT_OF, wxT("Right of"), wxT("right of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_RIGHT_OF, wxT("Right of"), wxT("right of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_ABOVE,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_ABOVE, wxT("Above"), wxT("above")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_ABOVE, wxT("Above"), wxT("above")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_BELOW,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_BELOW, wxT("Below"), wxT("below")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_BELOW, wxT("Below"), wxT("below")));
+ 
+ 	// Alignment
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_ALIGNED_TOP,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_TOP, wxT("Top-aligned"), wxT("aligned to the top of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_TOP, wxT("Top-aligned"), wxT("aligned to the top of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_ALIGNED_BOTTOM,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_BOTTOM, wxT("Bottom-aligned"), wxT("aligned to the bottom of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_BOTTOM, wxT("Bottom-aligned"), wxT("aligned to the bottom of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_ALIGNED_LEFT,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_LEFT, wxT("Left-aligned"), wxT("aligned to the left of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_LEFT, wxT("Left-aligned"), wxT("aligned to the left of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_ALIGNED_RIGHT,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_RIGHT, wxT("Right-aligned"), wxT("aligned to the right of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_ALIGNED_RIGHT, wxT("Right-aligned"), wxT("aligned to the right of")));
+ 
+ 	// Mid-alignment
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_MIDALIGNED_TOP,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_TOP, wxT("Top-midaligned"), wxT("centred on the top of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_TOP, wxT("Top-midaligned"), wxT("centred on the top of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_MIDALIGNED_BOTTOM,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_BOTTOM, wxT("Bottom-midaligned"), wxT("centred on the bottom of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_BOTTOM, wxT("Bottom-midaligned"), wxT("centred on the bottom of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_MIDALIGNED_LEFT,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_LEFT, wxT("Left-midaligned"), wxT("centred on the left of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_LEFT, wxT("Left-midaligned"), wxT("centred on the left of")));
+ 
+-	wxOGLConstraintTypes->Append(gyCONSTRAINT_MIDALIGNED_RIGHT,
+-	                             new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_RIGHT, wxT("Right-midaligned"), wxT("centred on the right of")));
++	wxOGLConstraintTypes->Append(new wxOGLConstraintType(gyCONSTRAINT_MIDALIGNED_RIGHT, wxT("Right-midaligned"), wxT("centred on the right of")));
+ }
+ 
+ void OGLCleanUpConstraintTypes()
+@@ -95,7 +80,7 @@
+ 	if (!wxOGLConstraintTypes)
+ 		return;
+ 
+-	wxNode *node = wxOGLConstraintTypes->GetFirst();
++	wxList::compatibility_iterator node = wxOGLConstraintTypes->GetFirst();
+ 	while (node)
+ 	{
+ 		wxOGLConstraintType *ct = (wxOGLConstraintType *) node->GetData();
+@@ -124,7 +109,7 @@
+ 	m_constraintId = 0;
+ 	m_constraintName = wxT("noname");
+ 
+-	wxNode *node = constrained.GetFirst();
++	wxList::compatibility_iterator node = constrained.GetFirst();
+ 	while (node)
+ 	{
+ 		m_constrainedObjects.Append(node->GetData());
+@@ -159,7 +144,7 @@
+ 		{
+ 			int n = m_constrainedObjects.GetCount();
+ 			double totalObjectHeight = 0.0;
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -207,7 +192,7 @@
+ 		{
+ 			int n = m_constrainedObjects.GetCount();
+ 			double totalObjectWidth = 0.0;
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -256,7 +241,7 @@
+ 			int n = m_constrainedObjects.GetCount();
+ 			double totalObjectWidth = 0.0;
+ 			double totalObjectHeight = 0.0;
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -326,7 +311,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -349,7 +334,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -372,7 +357,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -395,7 +380,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -418,7 +403,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -441,7 +426,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -468,7 +453,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -491,7 +476,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -514,7 +499,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -534,7 +519,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -558,7 +543,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+@@ -578,7 +563,7 @@
+ 		{
+ 			bool changed = FALSE;
+ 
+-			wxNode *node = m_constrainedObjects.GetFirst();
++			wxList::compatibility_iterator node = m_constrainedObjects.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShape *constrainedObject = (wxShape *)node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/divided.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/divided.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/divided.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/divided.cpp
+@@ -100,7 +100,7 @@
+ 	double yMargin = 2;
+ 	dc.SetBackgroundMode(wxTRANSPARENT);
+ 
+-	wxNode *node = GetRegions().GetFirst();
++	wxList::compatibility_iterator node = GetRegions().GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -155,7 +155,7 @@
+ //  double leftX = (double)(m_xpos - (m_width / 2.0));
+ //  double rightX = (double)(m_xpos + (m_width / 2.0));
+ 
+-	wxNode *node = GetRegions().GetFirst();
++	wxList::compatibility_iterator node = GetRegions().GetFirst();
+ 	while (node)
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -243,7 +243,7 @@
+ 	{
+ 		bool isLeft = !(attachment < (n + 1));
+ 		int i = (isLeft) ? (totalNumberAttachments - attachment - 1) : (attachment - 1);
+-		wxNode *node = GetRegions().Item(i);
++		wxList::compatibility_iterator node = GetRegions().Item(i);
+ 		if (node)
+ 		{
+ 			wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -296,7 +296,7 @@
+ 	int n = (GetRegions().GetCount() * 2) + 2;
+ 
+ 	int maxN = n - 1;
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -339,7 +339,7 @@
+ 	double currentY = (double)(GetY() - (m_height / 2.0));
+ 	double maxY = (double)(GetY() + (m_height / 2.0));
+ 
+-	wxNode *node = GetRegions().GetFirst();
++	wxList::compatibility_iterator node = GetRegions().GetFirst();
+ 	int i = 0;
+ 	while (node)
+ 	{
+@@ -377,14 +377,14 @@
+ 	double currentY = (double)(GetY() - (m_height / 2.0));
+ 	double maxY = (double)(GetY() + (m_height / 2.0));
+ 
+-	wxNode *node = m_controlPoints.GetFirst();
++	wxList::compatibility_iterator node = m_controlPoints.GetFirst();
+ 	int i = 0;
+ 	while (node)
+ 	{
+ 		wxControlPoint *controlPoint = (wxControlPoint *)node->GetData();
+ 		if (controlPoint->IsKindOf(CLASSINFO(wxDividedShapeControlPoint)))
+ 		{
+-			wxNode *node1 = GetRegions().Item(i);
++			wxList::compatibility_iterator node1 = GetRegions().Item(i);
+ 			wxShapeRegion *region = (wxShapeRegion *)node1->GetData();
+ 
+ 			double proportion = region->m_regionProportionY;
+@@ -437,7 +437,7 @@
+ 		styleStrings[j] = NULL;
+ 
+ 	int i = 0;
+-	wxNode *node = GetRegions().GetFirst();
++	wxList::compatibility_iterator node = GetRegions().GetFirst();
+ 	while (node && node->GetNext())
+ 	{
+ 		wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -620,7 +620,7 @@
+ 	GetCanvas()->PrepareDC(dc);
+ 
+ 	wxDividedShape *dividedObject = (wxDividedShape *)m_shape;
+-	wxNode *node = dividedObject->GetRegions().Item(regionId);
++	wxList::compatibility_iterator node = dividedObject->GetRegions().Item(regionId);
+ 	if (!node)
+ 		return;
+ 
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/drawn.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/drawn.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/drawn.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/drawn.cpp
+@@ -141,7 +141,7 @@
+ 	// Rotate attachment points
+ 	double sinTheta = (double)sin(actualTheta);
+ 	double cosTheta = (double)cos(actualTheta);
+-	wxNode *node = m_attachmentPoints.GetFirst();
++	wxList::compatibility_iterator node = m_attachmentPoints.GetFirst();
+ 	while (node)
+ 	{
+ 		wxAttachmentPoint *point = (wxAttachmentPoint *)node->GetData();
+@@ -197,8 +197,8 @@
+ {
+ 	if (m_metafiles[m_currentAngle].GetOutlineOp() != -1)
+ 	{
+-		wxNode *node = m_metafiles[m_currentAngle].GetOps().Item(m_metafiles[m_currentAngle].GetOutlineOp());
+-		wxASSERT (node != NULL);
++		wxList::compatibility_iterator node = m_metafiles[m_currentAngle].GetOps().Item(m_metafiles[m_currentAngle].GetOutlineOp());
++		wxASSERT(node);
+ 		wxDrawOp *op = (wxDrawOp *) node->GetData();
+ 
+ 		if (op->OnDrawOutline(dc, x, y, w, h, m_width, m_height))
+@@ -217,8 +217,8 @@
+ {
+ 	if (m_metafiles[m_currentAngle].GetOutlineOp() != -1)
+ 	{
+-		wxNode *node = m_metafiles[m_currentAngle].GetOps().Item(m_metafiles[m_currentAngle].GetOutlineOp());
+-		wxASSERT (node != NULL);
++		wxList::compatibility_iterator node = m_metafiles[m_currentAngle].GetOps().Item(m_metafiles[m_currentAngle].GetOutlineOp());
++		wxASSERT(node);
+ 		wxDrawOp *op = (wxDrawOp *) node->GetData();
+ 
+ 		if (op->GetPerimeterPoint(x1, y1, x2, y2, x3, y3, GetX(), GetY(), GetAttachmentMode()))
+@@ -427,7 +427,7 @@
+ 			}
+ 			else
+ 			{
+-				wxNode *node = m_image->m_gdiObjects.Item(m_gdiIndex);
++				wxList::compatibility_iterator node = m_image->m_gdiObjects.Item(m_gdiIndex);
+ 				if (node)
+ 				{
+ 					wxPen *pen = (wxPen *)node->GetData();
+@@ -460,7 +460,7 @@
+ 			}
+ 			else
+ 			{
+-				wxNode *node = m_image->m_gdiObjects.Item(m_gdiIndex);
++				wxList::compatibility_iterator node = m_image->m_gdiObjects.Item(m_gdiIndex);
+ 				if (node)
+ 				{
+ 					wxBrush *brush = (wxBrush *)node->GetData();
+@@ -472,7 +472,7 @@
+ 		}
+ 		case DRAWOP_SET_FONT:
+ 		{
+-			wxNode *node = m_image->m_gdiObjects.Item(m_gdiIndex);
++			wxList::compatibility_iterator node = m_image->m_gdiObjects.Item(m_gdiIndex);
+ 			if (node)
+ 			{
+ 				wxFont *font = (wxFont *)node->GetData();
+@@ -1389,7 +1389,7 @@
+ 
+ void wxPseudoMetaFile::Clear()
+ {
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+@@ -1405,7 +1405,7 @@
+ 
+ void wxPseudoMetaFile::Draw(wxDC &dc, double xoffset, double yoffset)
+ {
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+@@ -1416,7 +1416,7 @@
+ 
+ void wxPseudoMetaFile::Scale(double sx, double sy)
+ {
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+@@ -1429,7 +1429,7 @@
+ 
+ void wxPseudoMetaFile::Translate(double x, double y)
+ {
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+@@ -1445,7 +1445,7 @@
+ 	double cosTheta = (double)cos(theta1);
+ 	double sinTheta = (double)sin(theta1);
+ 
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+@@ -1479,7 +1479,7 @@
+ 	// Write GDI objects
+ 	wxChar buf[50];
+ 	int i = 1;
+-	wxNode *node = m_gdiObjects.GetFirst();
++	wxList::compatibility_iterator node = m_gdiObjects.GetFirst();
+ 	while (node)
+ 	{
+ 		wxSprintf(buf, wxT("gdi%d_%d"), whichAngle, i);
+@@ -1786,7 +1786,7 @@
+ 	copy.m_outlineOp = m_outlineOp;
+ 
+ 	// Copy the GDI objects
+-	wxNode *node = m_gdiObjects.GetFirst();
++	wxList::compatibility_iterator node = m_gdiObjects.GetFirst();
+ 	while (node)
+ 	{
+ 		wxObject *obj = (wxObject *)node->GetData();
+@@ -1841,7 +1841,7 @@
+ 	double lastY = 0.0;
+ 
+ 	// Convert from metafile records to wxDrawnShape records
+-	wxNode *node = metaFile->metaRecords.GetFirst();
++	wxList::compatibility_iterator node = metaFile->metaRecords.GetFirst();
+ 	while (node)
+ 	{
+ 		wxMetaRecord *record = (wxMetaRecord *)node->GetData();
+@@ -2016,7 +2016,7 @@
+ 			{
+ 				// The pen, brush etc. has already been created when the metafile
+ 				// was read in, so we don't create it - we set it.
+-				wxNode *recNode = metaFile->gdiObjects.Item((int)record->param2);
++				wxList::compatibility_iterator recNode = metaFile->gdiObjects.Item((int)record->param2);
+ 				if (recNode)
+ 				{
+ 					wxMetaRecord *gdiRec = (wxMetaRecord *)recNode->GetData();
+@@ -2191,7 +2191,7 @@
+ 	double minX = (double) 99999.9;
+ 	double minY = (double) 99999.9;
+ 
+-	wxNode *node = m_ops.GetFirst();
++	wxList::compatibility_iterator node = m_ops.GetFirst();
+ 	while (node)
+ 	{
+ 		wxDrawOp *op = (wxDrawOp *)node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/lines.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/lines.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/lines.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/lines.cpp
+@@ -132,12 +132,12 @@
+ 	}
+ }
+ 
+-wxNode *wxLineShape::InsertLineControlPoint()
++wxList::compatibility_iterator wxLineShape::InsertLineControlPoint()
+ {
+ 	Refresh();
+ 
+-	wxNode *last = m_lineControlPoints->GetLast();
+-	wxNode *second_last = last->GetPrevious();
++	wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator second_last = last->GetPrevious();
+ 	wxRealPoint *last_point = (wxRealPoint *)last->GetData();
+ 	wxRealPoint *second_last_point = (wxRealPoint *)second_last->GetData();
+ 
+@@ -146,7 +146,7 @@
+ 	double line_y = ((last_point->y + second_last_point->y) / 2);
+ 
+ 	wxRealPoint *point = new wxRealPoint(line_x, line_y);
+-	wxNode *node = m_lineControlPoints->Insert(last, (wxObject *) point);
++	wxList::compatibility_iterator node = m_lineControlPoints->Insert(last, (wxObject *) point);
+ 
+ 	Refresh();
+ 
+@@ -158,8 +158,8 @@
+ 	if (m_lineControlPoints->GetCount() < 3)
+ 		return FALSE;
+ 
+-	wxNode *last = m_lineControlPoints->GetLast();
+-	wxNode *second_last = last->GetPrevious();
++	wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator second_last = last->GetPrevious();
+ 
+ 	wxRealPoint *second_last_point = (wxRealPoint *)second_last->GetData();
+ 	delete second_last_point;
+@@ -173,16 +173,16 @@
+ 	if (m_lineControlPoints)
+ 	{
+ 		// Just move the first and last control points
+-		wxNode *first = m_lineControlPoints->GetFirst();
++		wxList::compatibility_iterator first = m_lineControlPoints->GetFirst();
+ 		wxRealPoint *first_point = (wxRealPoint *)first->GetData();
+ 
+-		wxNode *last = m_lineControlPoints->GetLast();
++		wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
+ 		wxRealPoint *last_point = (wxRealPoint *)last->GetData();
+ 
+ 		// If any of the line points are at -999, we must
+ 		// initialize them by placing them half way between the first
+ 		// and the last.
+-		wxNode *node = first->GetNext();
++		wxList::compatibility_iterator node = first->GetNext();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -228,7 +228,7 @@
+ 
+ 	if (m_regions.GetCount() < 1)
+ 		return;
+-	wxNode *node = m_regions.Item(i);
++	wxList::compatibility_iterator node = m_regions.Item(i);
+ 	if (!node)
+ 		return;
+ 
+@@ -333,9 +333,9 @@
+ 			int half_way = (int)(n / 2);
+ 
+ 			// Find middle of this line
+-			wxNode *node = m_lineControlPoints->Item(half_way - 1);
++			wxList::compatibility_iterator node = m_lineControlPoints->Item(half_way - 1);
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+-			wxNode *next_node = node->GetNext();
++			wxList::compatibility_iterator next_node = node->GetNext();
+ 			wxRealPoint *next_point = (wxRealPoint *)next_node->GetData();
+ 
+ 			double dx = (next_point->x - point->x);
+@@ -346,14 +346,14 @@
+ 		}
+ 		case 1:
+ 		{
+-			wxNode *node = m_lineControlPoints->GetFirst();
++			wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 			*x = ((wxRealPoint *)node->GetData())->x;
+ 			*y = ((wxRealPoint *)node->GetData())->y;
+ 			break;
+ 		}
+ 		case 2:
+ 		{
+-			wxNode *node = m_lineControlPoints->GetLast();
++			wxList::compatibility_iterator node = m_lineControlPoints->GetLast();
+ 			*x = ((wxRealPoint *)node->GetData())->x;
+ 			*y = ((wxRealPoint *)node->GetData())->y;
+ 			break;
+@@ -389,16 +389,16 @@
+ 
+ 	Refresh();
+ 
+-	wxNode *first_point_node = m_lineControlPoints->GetFirst();
+-	wxNode *last_point_node = m_lineControlPoints->GetLast();
+-	wxNode *second_last_point_node = last_point_node->GetPrevious();
++	wxList::compatibility_iterator first_point_node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator last_point_node = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator second_last_point_node = last_point_node->GetPrevious();
+ 
+ 	wxRealPoint *last_point = (wxRealPoint *)last_point_node->GetData();
+ 	wxRealPoint *second_last_point = (wxRealPoint *)second_last_point_node->GetData();
+ 
+ 	GraphicsStraightenLine(last_point, second_last_point);
+ 
+-	wxNode *node = first_point_node;
++	wxList::compatibility_iterator node = first_point_node;
+ 	while (node && (node != second_last_point_node))
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -425,8 +425,8 @@
+ void wxLineShape::SetEnds(double x1, double y1, double x2, double y2)
+ {
+ 	// Find centre point
+-	wxNode *first_point_node = m_lineControlPoints->GetFirst();
+-	wxNode *last_point_node = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator first_point_node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator last_point_node = m_lineControlPoints->GetLast();
+ 	wxRealPoint *first_point = (wxRealPoint *)first_point_node->GetData();
+ 	wxRealPoint *last_point = (wxRealPoint *)last_point_node->GetData();
+ 
+@@ -442,8 +442,8 @@
+ // Get absolute positions of ends
+ void wxLineShape::GetEnds(double *x1, double *y1, double *x2, double *y2)
+ {
+-	wxNode *first_point_node = m_lineControlPoints->GetFirst();
+-	wxNode *last_point_node = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator first_point_node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator last_point_node = m_lineControlPoints->GetLast();
+ 	wxRealPoint *first_point = (wxRealPoint *)first_point_node->GetData();
+ 	wxRealPoint *last_point = (wxRealPoint *)last_point_node->GetData();
+ 
+@@ -468,7 +468,7 @@
+ 	bool inLabelRegion = FALSE;
+ 	for (int i = 0; i < 3; i ++)
+ 	{
+-		wxNode *regionNode = m_regions.Item(i);
++		wxList::compatibility_iterator regionNode = m_regions.Item(i);
+ 		if (regionNode)
+ 		{
+ 			wxShapeRegion *region = (wxShapeRegion *)regionNode->GetData();
+@@ -494,7 +494,7 @@
+ 		}
+ 	}
+ 
+-	wxNode *node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 
+ 	while (node && node->GetNext())
+ 	{
+@@ -533,7 +533,7 @@
+ 	double endArrowPos = 0.0;
+ 	double middleArrowPos = 0.0;
+ 
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+@@ -581,14 +581,14 @@
+ 
+ void wxLineShape::DrawArrow(wxDC &dc, wxArrowHead *arrow, double xOffset, bool proportionalOffset)
+ {
+-	wxNode *first_line_node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator first_line_node = m_lineControlPoints->GetFirst();
+ 	wxRealPoint *first_line_point = (wxRealPoint *)first_line_node->GetData();
+-	wxNode *second_line_node = first_line_node->GetNext();
++	wxList::compatibility_iterator second_line_node = first_line_node->GetNext();
+ 	wxRealPoint *second_line_point = (wxRealPoint *)second_line_node->GetData();
+ 
+-	wxNode *last_line_node = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator last_line_node = m_lineControlPoints->GetLast();
+ 	wxRealPoint *last_line_point = (wxRealPoint *)last_line_node->GetData();
+-	wxNode *second_last_line_node = last_line_node->GetPrevious();
++	wxList::compatibility_iterator second_last_line_node = last_line_node->GetPrevious();
+ 	wxRealPoint *second_last_line_point = (wxRealPoint *)second_last_line_node->GetData();
+ 
+ 	// Position where we want to start drawing
+@@ -849,7 +849,7 @@
+ 	double x2 = -10000;
+ 	double y2 = -10000;
+ 
+-	wxNode *node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -874,7 +874,7 @@
+ {
+ 	int n = -1;
+ 	int num = 0;
+-	wxNode *node = image->GetLines().GetFirst();
++	wxList::compatibility_iterator node = image->GetLines().GetFirst();
+ 	int this_attachment;
+ 	if (image == m_to)
+ 		this_attachment = m_attachmentTo;
+@@ -938,7 +938,7 @@
+ 
+ 	if (m_lineControlPoints && !(x_offset == 0.0 && y_offset == 0.0))
+ 	{
+-		wxNode *node = m_lineControlPoints->GetFirst();
++		wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 		while (node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -956,7 +956,7 @@
+ 		{
+ 			double xp, yp, xr, yr;
+ 			GetLabelPosition(i, &xp, &yp);
+-			wxNode *node = m_regions.Item(i);
++			wxList::compatibility_iterator node = m_regions.Item(i);
+ 			if (node)
+ 			{
+ 				wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -989,8 +989,8 @@
+ 
+ 	FindLineEndPoints(&end_x, &end_y, &other_end_x, &other_end_y);
+ 
+-	wxNode *first = m_lineControlPoints->GetFirst();
+-	wxNode *last = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator first = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
+ 
+ 	/* This is redundant, surely? Done by SetEnds.
+ 	    first_point->x = end_x; first_point->y = end_y;
+@@ -1014,7 +1014,7 @@
+ 	// Only move control points if it's a self link. And only works if attachment mode is ON.
+ 	if ((m_from == m_to) && (m_from->GetAttachmentMode() != ATTACHMENT_MODE_NONE) && moveControlPoints && m_lineControlPoints && !(x_offset == 0.0 && y_offset == 0.0))
+ 	{
+-		wxNode *node = m_lineControlPoints->GetFirst();
++		wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 		while (node)
+ 		{
+ 			if ((node != m_lineControlPoints->GetFirst()) && (node != m_lineControlPoints->GetLast()))
+@@ -1044,13 +1044,13 @@
+ 	double end_x, end_y;
+ 	double other_end_x, other_end_y;
+ 
+-	wxNode *first = m_lineControlPoints->GetFirst();
+-	wxNode *last = m_lineControlPoints->GetLast();
++	wxList::compatibility_iterator first = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
+ 
+-	wxNode *second = first->GetNext();
++	wxList::compatibility_iterator second = first->GetNext();
+ 	wxRealPoint *second_point = (wxRealPoint *)second->GetData();
+ 
+-	wxNode *second_last = last->GetPrevious();
++	wxList::compatibility_iterator second_last = last->GetPrevious();
+ 	wxRealPoint *second_last_point = (wxRealPoint *)second_last->GetData();
+ 
+ 	if (m_lineControlPoints->GetCount() > 2)
+@@ -1222,7 +1222,7 @@
+ 
+ 	for (int i = 0; i < 3; i++)
+ 	{
+-		wxNode *node = m_regions.Item(i);
++		wxList::compatibility_iterator node = m_regions.Item(i);
+ 		if (node)
+ 		{
+ 			wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -1247,8 +1247,8 @@
+ {
+ 	if (m_canvas && m_lineControlPoints)
+ 	{
+-		wxNode *first = m_lineControlPoints->GetFirst();
+-		wxNode *last = m_lineControlPoints->GetLast();
++		wxList::compatibility_iterator first = m_lineControlPoints->GetFirst();
++		wxList::compatibility_iterator last = m_lineControlPoints->GetLast();
+ 		wxRealPoint *first_point = (wxRealPoint *)first->GetData();
+ 		wxRealPoint *last_point = (wxRealPoint *)last->GetData();
+ 
+@@ -1260,7 +1260,7 @@
+ 		m_controlPoints.Append(control);
+ 
+ 
+-		wxNode *node = first->GetNext();
++		wxList::compatibility_iterator node = first->GetNext();
+ 		while (node != last)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -1290,8 +1290,8 @@
+ {
+ 	if (m_canvas && m_lineControlPoints && m_controlPoints.GetCount() > 0)
+ 	{
+-		wxNode *node = m_controlPoints.GetFirst();
+-		wxNode *control_node = m_lineControlPoints->GetFirst();
++		wxList::compatibility_iterator node = m_controlPoints.GetFirst();
++		wxList::compatibility_iterator control_node = m_lineControlPoints->GetFirst();
+ 		while (node && control_node)
+ 		{
+ 			wxRealPoint *point = (wxRealPoint *)control_node->GetData();
+@@ -1331,7 +1331,7 @@
+ 
+ 	// Make a list of lists for the (sp)line controls
+ 	wxExpr *list = new wxExpr(wxExprList);
+-	wxNode *node = m_lineControlPoints->GetFirst();
++	wxList::compatibility_iterator node = m_lineControlPoints->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -1401,13 +1401,13 @@
+ 		if (m_text.GetCount() > 0)
+ 		{
+ 			newRegion->ClearText();
+-			wxNode *node = m_text.GetFirst();
++			wxList::compatibility_iterator node = m_text.GetFirst();
+ 			while (node)
+ 			{
+ 				wxShapeTextLine *textLine = (wxShapeTextLine *)node->GetData();
+-				wxNode *next = node->GetNext();
++				wxList::compatibility_iterator next = node->GetNext();
+ 				newRegion->GetFormattedText().Append((wxObject *)textLine);
+-				delete node;
++				m_text.DeleteNode(node);
+ 				node = next;
+ 			}
+ 		}
+@@ -1538,7 +1538,7 @@
+ 	lineCopy.m_maintainStraightLines = m_maintainStraightLines;
+ 	lineCopy.m_lineOrientations.Clear();
+ 
+-	wxNode *node = m_lineOrientations.GetFirst();
++	wxList::compatibility_iterator node = m_lineOrientations.GetFirst();
+ 	while (node)
+ 	{
+ 		lineCopy.m_lineOrientations.Append(node->GetData());
+@@ -1581,7 +1581,7 @@
+ 	{
+ 		for (int i = 0; i < 3; i++)
+ 		{
+-			wxNode *node = m_regions.Item(i);
++			wxList::compatibility_iterator node = m_regions.Item(i);
+ 			if (node)
+ 			{
+ 				wxShapeRegion *region = (wxShapeRegion *)node->GetData();
+@@ -2001,8 +2001,8 @@
+  */
+ bool wxLineShape::AddArrowOrdered(wxArrowHead *arrow, wxList &referenceList, int end)
+ {
+-	wxNode *refNode = referenceList.GetFirst();
+-	wxNode *currNode = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator refNode = referenceList.GetFirst();
++	wxList::compatibility_iterator currNode = m_arcArrows.GetFirst();
+ 	wxString targetName(arrow->GetName());
+ 	if (!refNode) return FALSE;
+ 
+@@ -2048,17 +2048,17 @@
+ 
+ void wxLineShape::ClearArrowsAtPosition(int end)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+-		wxNode *next = node->GetNext();
++		wxList::compatibility_iterator next = node->GetNext();
+ 		switch (end)
+ 		{
+ 			case -1:
+ 			{
+ 				delete arrow;
+-				delete node;
++				m_arcArrows.DeleteNode(node);
+ 				break;
+ 			}
+ 			case ARROW_POSITION_START:
+@@ -2066,7 +2066,7 @@
+ 				if (arrow->GetArrowEnd() == ARROW_POSITION_START)
+ 				{
+ 					delete arrow;
+-					delete node;
++					m_arcArrows.DeleteNode(node);
+ 				}
+ 				break;
+ 			}
+@@ -2075,7 +2075,7 @@
+ 				if (arrow->GetArrowEnd() == ARROW_POSITION_END)
+ 				{
+ 					delete arrow;
+-					delete node;
++					m_arcArrows.DeleteNode(node);
+ 				}
+ 				break;
+ 			}
+@@ -2084,7 +2084,7 @@
+ 				if (arrow->GetArrowEnd() == ARROW_POSITION_MIDDLE)
+ 				{
+ 					delete arrow;
+-					delete node;
++					m_arcArrows.DeleteNode(node);
+ 				}
+ 				break;
+ 			}
+@@ -2095,14 +2095,14 @@
+ 
+ bool wxLineShape::ClearArrow(const wxString &name)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+ 		if (arrow->GetName() == name)
+ 		{
+ 			delete arrow;
+-			delete node;
++			m_arcArrows.DeleteNode(node);
+ 			return TRUE;
+ 		}
+ 		node = node->GetNext();
+@@ -2117,7 +2117,7 @@
+ 
+ wxArrowHead *wxLineShape::FindArrowHead(int position, const wxString &name)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+@@ -2131,7 +2131,7 @@
+ 
+ wxArrowHead *wxLineShape::FindArrowHead(long arrowId)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+@@ -2149,7 +2149,7 @@
+ 
+ bool wxLineShape::DeleteArrowHead(int position, const wxString &name)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+@@ -2157,7 +2157,7 @@
+ 		        (arrow->GetName() == name))
+ 		{
+ 			delete arrow;
+-			delete node;
++			m_arcArrows.DeleteNode(node);
+ 			return TRUE;
+ 		}
+ 		node = node->GetNext();
+@@ -2168,14 +2168,14 @@
+ // Overloaded DeleteArrowHead: pass arrowhead id.
+ bool wxLineShape::DeleteArrowHead(long id)
+ {
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrow = (wxArrowHead *)node->GetData();
+ 		if (arrow->GetId() == id)
+ 		{
+ 			delete arrow;
+-			delete node;
++			m_arcArrows.DeleteNode(node);
+ 			return TRUE;
+ 		}
+ 		node = node->GetNext();
+@@ -2192,7 +2192,7 @@
+ double wxLineShape::FindMinimumWidth()
+ {
+ 	double minWidth = 0.0;
+-	wxNode *node = m_arcArrows.GetFirst();
++	wxList::compatibility_iterator node = m_arcArrows.GetFirst();
+ 	while (node)
+ 	{
+ 		wxArrowHead *arrowHead = (wxArrowHead *)node->GetData();
+@@ -2306,7 +2306,7 @@
+ 		nn = n - 2;
+ 	}
+ 	else nn = 1;
+-	wxNode *node = m_lineControlPoints->Item(nn);
++	wxList::compatibility_iterator node = m_lineControlPoints->Item(nn);
+ 	if (node)
+ 	{
+ 		return (wxRealPoint *)node->GetData();
+@@ -2452,11 +2452,11 @@
+ 
+ 	// Find position in line's region list
+ 	int i = 0;
+-	wxNode *node = GetRegions().GetFirst();
++	wxList::compatibility_iterator node = GetRegions().GetFirst();
+ 	while (node)
+ 	{
+ 		if (labelShape->m_shapeRegion == (wxShapeRegion *)node->GetData())
+-			node = NULL;
++			node = wxList::compatibility_iterator();
+ 		else
+ 		{
+ 			node = node->GetNext();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/mfutils.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/mfutils.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/mfutils.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/mfutils.cpp
+@@ -728,13 +728,13 @@
+ 
+ wxXMetaFile::~wxXMetaFile(void)
+ {
+-	wxNode *node = metaRecords.GetFirst();
++	wxList::compatibility_iterator node = metaRecords.GetFirst();
+ 	while (node)
+ 	{
+ 		wxMetaRecord *rec = (wxMetaRecord *)node->GetData();
+ 		delete rec;
+-		wxNode *next = node->GetNext();
+-		delete node;
++		wxList::compatibility_iterator next = node->GetNext();
++		metaRecords.DeleteNode(node);
+ 		node = next;
+ 	}
+ }
+@@ -746,7 +746,7 @@
+ 
+ bool wxXMetaFile::Play(wxDC *dc)
+ {
+-	wxNode *node = metaRecords.GetFirst();
++	wxList::compatibility_iterator node = metaRecords.GetFirst();
+ 	while (node)
+ 	{
+ 		wxMetaRecord *rec = (wxMetaRecord *)node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/ogldiag.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/ogldiag.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/ogldiag.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/ogldiag.cpp
+@@ -64,7 +64,7 @@
+ 	{
+ 		if (GetCanvas())
+ 			GetCanvas()->SetCursor(* wxHOURGLASS_CURSOR);
+-		wxNode *current = m_shapeList->GetFirst();
++		wxList::compatibility_iterator current = m_shapeList->GetFirst();
+ 
+ 		while (current)
+ 		{
+@@ -87,7 +87,7 @@
+ // Insert object after addAfter, or at end of list.
+ void wxDiagram::AddShape(wxShape *object, wxShape *addAfter)
+ {
+-	wxNode *nodeAfter = NULL;
++	wxList::compatibility_iterator nodeAfter;
+ 
+ 
+ 	if (addAfter)
+@@ -134,7 +134,7 @@
+ 
+ void wxDiagram::DeleteAllShapes()
+ {
+-	wxNode *node = m_shapeList->GetFirst();
++	wxList::compatibility_iterator node = m_shapeList->GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *shape = (wxShape *)node->GetData();
+@@ -151,7 +151,7 @@
+ 
+ void wxDiagram::ShowAll(bool show)
+ {
+-	wxNode *current = m_shapeList->GetFirst();
++	wxList::compatibility_iterator current = m_shapeList->GetFirst();
+ 
+ 	while (current)
+ 	{
+@@ -190,7 +190,7 @@
+ // Make sure all text that should be centred, is centred.
+ void wxDiagram::RecentreAll(wxDC &dc)
+ {
+-	wxNode *object_node = m_shapeList->GetFirst();
++	wxList::compatibility_iterator object_node = m_shapeList->GetFirst();
+ 	while (object_node)
+ 	{
+ 		wxShape *obj = (wxShape *)object_node->GetData();
+@@ -213,7 +213,7 @@
+ 
+ 	database->Append(header);
+ 
+-	wxNode *node = m_shapeList->GetFirst();
++	wxList::compatibility_iterator node = m_shapeList->GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *shape = (wxShape *)node->GetData();
+@@ -297,7 +297,7 @@
+ 		OnHeaderLoad(database, *header);
+ 
+ 	// Scan through all clauses and register the ids
+-	wxNode *node = database.GetFirst();
++	wxList::compatibility_iterator node = database.GetFirst();
+ 	while (node)
+ 	{
+ 		wxExpr *clause = (wxExpr *)node->GetData();
+@@ -524,7 +524,7 @@
+ 
+ 	if (shape.IsKindOf(CLASSINFO(wxCompositeShape)))
+ 	{
+-		wxNode *node = shape.GetChildren().GetFirst();
++		wxList::compatibility_iterator node = shape.GetChildren().GetFirst();
+ 		while (node)
+ 		{
+ 			wxShape *childShape = (wxShape *)node->GetData();
+@@ -563,7 +563,7 @@
+ // Find a shape by its id
+ wxShape *wxDiagram::FindShape(long id) const
+ {
+-	wxNode *node = GetShapeList()->GetFirst();
++	wxList::compatibility_iterator node = GetShapeList()->GetFirst();
+ 	while (node)
+ 	{
+ 		wxShape *shape = (wxShape *) node->GetData();
+@@ -589,7 +589,7 @@
+ void wxLineCrossings::FindCrossings(wxDiagram &diagram)
+ {
+ 	ClearCrossings();
+-	wxNode *node1 = diagram.GetShapeList()->GetFirst();
++	wxList::compatibility_iterator node1 = diagram.GetShapeList()->GetFirst();
+ 	while (node1)
+ 	{
+ 		wxShape *shape1 = (wxShape *) node1->GetData();
+@@ -606,7 +606,7 @@
+ 
+ 				// Now we iterate through the segments again
+ 
+-				wxNode *node2 = diagram.GetShapeList()->GetFirst();
++				wxList::compatibility_iterator node2 = diagram.GetShapeList()->GetFirst();
+ 				while (node2)
+ 				{
+ 					wxShape *shape2 = (wxShape *) node2->GetData();
+@@ -663,7 +663,7 @@
+ 
+ 	long arcWidth = 8;
+ 
+-	wxNode *node = m_crossings.GetFirst();
++	wxList::compatibility_iterator node = m_crossings.GetFirst();
+ 	while (node)
+ 	{
+ 		wxLineCrossing *crossing = (wxLineCrossing *) node->GetData();
+@@ -724,7 +724,7 @@
+ 
+ void wxLineCrossings::ClearCrossings()
+ {
+-	wxNode *node = m_crossings.GetFirst();
++	wxList::compatibility_iterator node = m_crossings.GetFirst();
+ 	while (node)
+ 	{
+ 		wxLineCrossing *crossing = (wxLineCrossing *) node->GetData();
+diff -ruN pgadmin3-1.22.2/pgadmin/ogl/oglmisc.cpp pgadmin3-1.22.2-wx34/pgadmin/ogl/oglmisc.cpp
+--- pgadmin3-1.22.2/pgadmin/ogl/oglmisc.cpp
++++ pgadmin3-1.22.2-wx34/pgadmin/ogl/oglmisc.cpp
+@@ -29,7 +29,7 @@
+ 
+ wxChar           *oglBuffer = NULL;
+ 
+-wxList          oglObjectCopyMapping(wxKEY_INTEGER);
++std::map<void *, wxObject *> oglObjectCopyMapping;
+ 
+ 
+ 
+@@ -203,7 +203,7 @@
+ 	// Store text extents for speed
+ 	double *widths = new double[n];
+ 
+-	wxNode *current = text_list->GetFirst();
++	wxList::compatibility_iterator current = text_list->GetFirst();
+ 	int i = 0;
+ 	while (current)
+ 	{
+@@ -293,7 +293,7 @@
+ 	// Store text extents for speed
+ 	double *widths = new double[n];
+ 
+-	wxNode *current = text_list->GetFirst();
++	wxList::compatibility_iterator current = text_list->GetFirst();
+ 	int i = 0;
+ 	while (current)
+ 	{
+@@ -355,7 +355,7 @@
+ 	long current_width = 0;
+ #endif
+ 
+-	wxNode *current = text_list->GetFirst();
++	wxList::compatibility_iterator current = text_list->GetFirst();
+ 	while (current)
+ 	{
+ 		wxShapeTextLine *line = (wxShapeTextLine *)current->GetData();
+@@ -522,7 +522,7 @@
+ 	    (long)(m_xpos - width / 2.0), (long)(m_ypos - height / 2.0),
+ 	    (long)width + 1, (long)height + 1);
+ 
+-	wxNode *current = text_list->GetFirst();
++	wxList::compatibility_iterator current = text_list->GetFirst();
+ 	while (current)
+ 	{
+ 		wxShapeTextLine *line = (wxShapeTextLine *)current->GetData();
+@@ -544,7 +544,7 @@
+ 	double xcount = 0;
+ 	double ycount = 0;
+ 
+-	wxNode *node = points->GetFirst();
++	wxList::compatibility_iterator node = points->GetFirst();
+ 	while (node)
+ 	{
+ 		wxRealPoint *point = (wxRealPoint *)node->GetData();
+@@ -823,7 +823,7 @@
+ 	if (!list)
+ 		return;
+ 
+-	wxNode *node = list->GetFirst();
++	wxList::compatibility_iterator node = list->GetFirst();
+ 	while (node)
+ 	{
+ 		wxChar *s = (wxChar *)node->GetData();

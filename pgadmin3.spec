@@ -9,6 +9,8 @@ Group:          Databases
 Source0:        https://ftp.postgresql.org/pub/pgadmin/pgadmin3/v%{version}/src/%{name}-%{version}.tar.gz
 Patch0:		pgadmin3-1.12.2-desktop-file.patch
 Patch1:         fix-openssl11.patch
+# wx 3.4 list nodes are iterators, and keyed wxList is gone.
+Patch2:         pgadmin3-1.22.2-wx34.patch
 URL:            https://www.pgadmin.org/
 #BuildRequires:  wxgtku-devel >= 2.8
 BuildRequires:	autoconf
@@ -42,6 +44,7 @@ PostgreSQL Tools.
 %setup -q
 %patch 0 -p0 -b .desktop
 %patch 1 -p0 -b .openssl11
+%patch 2 -p1
 # PostgreSQL kwlist.h now passes a fourth PG_KEYWORD argument.
 sed -i 's/#define PG_KEYWORD(a,b,c)/#define PG_KEYWORD(a,b,c,d)/' pgadmin/db/keywords.c
 # wxQt defines none of the ports this file tests, so bordersize stayed unset.
