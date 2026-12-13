@@ -1,0 +1,136 @@
+diff -ruN a/pgadmin/gqb/gqbViewPanels.cpp b/pgadmin/gqb/gqbViewPanels.cpp
+--- a/pgadmin/gqb/gqbViewPanels.cpp	2016-01-07 13:47:32.000000000 +0100
++++ b/pgadmin/gqb/gqbViewPanels.cpp	2026-12-13 01:19:02.865974703 +0100
+@@ -490,7 +490,8 @@
+ //
+ 
+ gqbColsPopUp::gqbColsPopUp(wxWindow *parent, wxWindowID id, wxString title, wxPoint pos, const wxSize size):
+-	wxDialog(parent, id, title, pos, size, wxRESIZE_BORDER | wxCAPTION)
++	wxDialog(parent, id, title, pos, size, wxRESIZE_BORDER | wxCAPTION),
++	m_windowDisabler(NULL)
+ {
+ 	this->SetSize(wxSize(243, 165));
+ 	wxBoxSizer *hSizer = new wxBoxSizer(wxHORIZONTAL);
+@@ -517,6 +518,25 @@
+ 	SetSizer(vSizer);
+ }
+ 
++gqbColsPopUp::~gqbColsPopUp()
++{
++	delete m_windowDisabler;
++}
++
++void gqbColsPopUp::SetPopupModal(bool modal)
++{
++	if (modal)
++	{
++		if (!m_windowDisabler)
++			m_windowDisabler = new wxWindowDisabler(this);
++	}
++	else
++	{
++		delete m_windowDisabler;
++		m_windowDisabler = NULL;
++	}
++}
++
+ 
+ void gqbColsPopUp::refreshTree(gqbModel *_model)
+ {
+@@ -532,7 +552,7 @@
+ void  gqbColsPopUp::OnPopUpOKClick(wxCommandEvent &event)
+ {
+ 	this->usedGrid->SetCellValue(_row, _col, this->getEditText());
+-	this->MakeModal(false);
++	this->SetPopupModal(false);
+ 	this->Hide();
+ 	this->GetParent()->Refresh();
+ }
+@@ -551,7 +571,7 @@
+ 			{
+ 				this->usedGrid->SetCellValue(_row, _col, _("Set value"));
+ 			}
+-			this->MakeModal(false);
++			this->SetPopupModal(false);
+ 			this->Hide();
+ 			this->GetParent()->Refresh();
+ 		}
+@@ -670,7 +690,7 @@
+ 	p.y += p2.y + 40;
+ 	colsPopUp->SetPosition(p);
+ 	colsPopUp->Show();
+-	colsPopUp->MakeModal(true);
++	colsPopUp->SetPopupModal(true);
+ 	colsPopUp->focus();
+ 	colsPopUp->setUsedCell(restrictionsGrid, row, col);
+ }
+@@ -1402,7 +1422,7 @@
+ 		updateJoin();
+ 	}
+ 
+-	this->MakeModal(false);
++	this->SetPopupModal(false);
+ 	this->Hide();
+ 	this->GetParent()->Refresh();
+ 	this->join = NULL;
+@@ -1471,7 +1491,7 @@
+ 
+ 			updateJoin();
+ 
+-			this->MakeModal(false);
++			this->SetPopupModal(false);
+ 			this->Hide();
+ 			this->GetParent()->Refresh();
+ 			this->join = NULL;
+@@ -1569,7 +1589,7 @@
+ 	p.y += p2.y + 40;
+ 	joinsPopUp->SetPosition(p);
+ 	joinsPopUp->Show();
+-	joinsPopUp->MakeModal(true);
++	joinsPopUp->SetPopupModal(true);
+ 	joinsPopUp->focus();
+ 	joinsPopUp->setUsedCell(joinsGrid, row, col);
+ }
+diff -ruN a/pgadmin/include/gqb/gqbViewPanels.h b/pgadmin/include/gqb/gqbViewPanels.h
+--- a/pgadmin/include/gqb/gqbViewPanels.h	2016-01-07 13:47:32.000000000 +0100
++++ b/pgadmin/include/gqb/gqbViewPanels.h	2026-12-13 01:19:02.865809861 +0100
+@@ -14,6 +14,8 @@
+ 
+ #include <wx/minifram.h>
+ 
++class wxWindowDisabler;
++
+ // App headers
+ #include "gqb/gqbViewController.h"
+ #include "gqb/gqbGridProjTable.h"
+@@ -122,6 +124,9 @@
+ 		_col = col;
+ 	};
+ 	void focus();
++	// wxWindow::MakeModal was removed.
++	void SetPopupModal(bool modal);
++	~gqbColsPopUp();
+ 
+ protected:
+ 	int _row, _col;
+@@ -130,6 +135,7 @@
+ 	wxTextCtrl *editTree;
+ 	wxButton *buttonTree;
+ 	gqbModel *model;              // Not owned shouldn't be deleted at this class
++	wxWindowDisabler *m_windowDisabler;
+ 
+ };
+ 
+diff -ruN a/pgadmin/include/hotdraw/figures/hdIFigure.h b/pgadmin/include/hotdraw/figures/hdIFigure.h
+--- a/pgadmin/include/hotdraw/figures/hdIFigure.h	2016-01-07 13:47:32.000000000 +0100
++++ b/pgadmin/include/hotdraw/figures/hdIFigure.h	2026-12-13 01:19:02.865660349 +0100
+@@ -22,7 +22,8 @@
+ class hdIConnector;
+ class hdITool;
+ 
+-WX_DEFINE_ARRAY_INT(bool, wxArrayBool);
++// std::vector<bool> cannot return bool&. unsigned char can.
++WX_DEFINE_ARRAY_INT(unsigned char, wxArrayBool);
+ 
+ class hdIFigure : public hdObject
+ {

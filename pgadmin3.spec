@@ -15,6 +15,8 @@ Patch2:         pgadmin3-1.22.2-wx34.patch
 Patch3:         pgadmin3-1.22.2-wx34-grid.patch
 # Bundled OGL still deleted wxList iterators and assigned NULL to one.
 Patch4:         pgadmin3-1.22.2-wx34-ogl.patch
+# std::vector<bool> cannot return bool&, and wxWindow::MakeModal is gone.
+Patch5:         pgadmin3-1.22.2-wx34-modal.patch
 URL:            https://www.pgadmin.org/
 #BuildRequires:  wxgtku-devel >= 2.8
 BuildRequires:	autoconf
@@ -51,6 +53,7 @@ PostgreSQL Tools.
 %patch 2 -p1
 %patch 3 -p1
 %patch 4 -p1
+%patch 5 -p1
 # PostgreSQL kwlist.h now passes a fourth PG_KEYWORD argument.
 sed -i 's/#define PG_KEYWORD(a,b,c)/#define PG_KEYWORD(a,b,c,d)/' pgadmin/db/keywords.c
 # wxQt defines none of the ports this file tests, so bordersize stayed unset.
